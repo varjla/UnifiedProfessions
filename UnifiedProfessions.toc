@@ -2,7 +2,7 @@
 ## Title: Unified Professions
 ## Notes: Unifies all known professions into a single window accessible via /prof
 ## Author: CondemGames
-## Version: 1.0
+## Version: 0.1.1
 ## SavedVariables: UnifiedProfessionsDB
 
 UnifiedProfessions.lua
