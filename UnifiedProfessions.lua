@@ -8,17 +8,26 @@ local knownProfessions = {
     ["Cooking"] = true,
     ["First Aid"] = true,
     ["Woodcutting"] = true,
-    ["Smelting"] = true,
+	["Apprentice Woodworking"] = true,
+
+	["Alchemy"] = true,
     ["Blacksmithing"] = true,
     ["Leatherworking"] = true,
     ["Enchanting"] = true,
+	["Engineering"] = true,
+	["Smelting"] = true,
     ["Tailoring"] = true,
-    ["Engineering"] = true,
     ["Jewelcrafting"] = true,
     ["Inscription"] = true,
     
     -- QoL Additions
     ["Disenchant"] = true,
+    ["Basic Campfire"] = true,
+}
+
+local unsupportedSpells = {
+    ["Disenchant"] = true,
+    ["Basic Campfire"] = true,
 }
 
 local playerProfessions = {}
@@ -181,9 +190,24 @@ UpdateUI = function()
             btn:SetAttribute("type", nil)
             btn:SetAttribute("macrotext", nil)
             
-            btn:SetScript("OnClick", function()
-                CastSpell(spellIndex, BOOKTYPE_SPELL)
-            end)
+            if unsupportedSpells[profName] then
+                btn:GetFontString():SetTextColor(0.5, 0.5, 0.5)
+                btn:SetScript("OnClick", function() end)
+                btn:SetScript("OnEnter", function(self)
+                    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                    GameTooltip:SetText(profName)
+                    GameTooltip:AddLine("This skill will never work in an addon, please move it to a button bar from the spellbook.", 1, 0.2, 0.2, true)
+                    GameTooltip:Show()
+                end)
+                btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            else
+                btn:GetFontString():SetTextColor(1, 0.82, 0)
+                btn:SetScript("OnClick", function()
+                    CastSpell(spellIndex, BOOKTYPE_SPELL)
+                end)
+                btn:SetScript("OnEnter", nil)
+                btn:SetScript("OnLeave", nil)
+            end
             
             btn:Show()
             yOffset = yOffset - (btnHeight + btnSpacing)
@@ -237,19 +261,39 @@ UpdateUI = function()
             btn:SetAttribute("type", nil)
             btn:SetAttribute("macrotext", nil)
             
-            btn:SetScript("OnClick", function()
-                CastSpell(spellIndex, BOOKTYPE_SPELL)
-            end)
-            
-            -- Hover tooltip
-            btn:SetScript("OnEnter", function(self)
-                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                GameTooltip:SetText(profName)
-                GameTooltip:Show()
-            end)
-            btn:SetScript("OnLeave", function()
-                GameTooltip:Hide()
-            end)
+            if unsupportedSpells[profName] then
+                btn.tex:SetDesaturated(true)
+                btn.tex:SetVertexColor(0.5, 0.5, 0.5)
+                btn:SetScript("OnClick", function() end)
+                
+                -- Hover tooltip
+                btn:SetScript("OnEnter", function(self)
+                    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                    GameTooltip:SetSpell(spellIndex, BOOKTYPE_SPELL)
+                    GameTooltip:AddLine(" ")
+                    GameTooltip:AddLine("This skill will never work in an addon, please move it to a button bar from the spellbook.", 1, 0.2, 0.2, true)
+                    GameTooltip:Show()
+                end)
+                btn:SetScript("OnLeave", function()
+                    GameTooltip:Hide()
+                end)
+            else
+                btn.tex:SetDesaturated(false)
+                btn.tex:SetVertexColor(1, 1, 1)
+                btn:SetScript("OnClick", function()
+                    CastSpell(spellIndex, BOOKTYPE_SPELL)
+                end)
+                
+                -- Hover tooltip
+                btn:SetScript("OnEnter", function(self)
+                    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                    GameTooltip:SetSpell(spellIndex, BOOKTYPE_SPELL)
+                    GameTooltip:Show()
+                end)
+                btn:SetScript("OnLeave", function()
+                    GameTooltip:Hide()
+                end)
+            end
             
             btn:Show()
             btnIndex = btnIndex + 1
